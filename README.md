@@ -49,7 +49,7 @@ The extraction tools are run in order:
 |---|---|---|
 | [1] Generate Transects | `t_ID` (links transects, segment centers, and streams) | Yes |
 | [2] Extract ELE, PRE, and GEO | Elevation (`ELE`), mean annual precipitation (`PRE`), geologic class (`GEO`) | Yes |
-| [3] Extract VW, VFW, and RAT | Valley width (`VW`), valley bottom width (`VBW`), VW:VBW ratio (`RAT`) | Yes |
+| [3] Extract VW, VBW, and RAT | Valley width (`VW`), valley bottom width (`VBW`), VW:VBW ratio (`RAT`) | Yes |
 | [4] Extract LVS, RVS, and MVS | Left, right, and mean valley side slope (`LVS`, `RVS`, `MVS`) | Yes |
 | [5] Extract DVS and SIN | Down-valley slope (`DVS`), channel sinuosity (`SIN`) | Yes |
 | [6] Extract CBW | Channel belt width (`CBW`) | Optional |
@@ -133,16 +133,16 @@ s2 = processing.run("openres:extract_point_attributes", {
     "POINTS": s1["CENTER_POINTS"], "RASTER1": dem, "RASTER2": precip,
     "POLYGONS": geology, "POLY_FIELD": "GEOLOGY", "OUTPUT": TMP})
 
-# [3] VW, VFW, RAT
+# [3] VW, VBW, RAT
 s3 = processing.run("openres:extract_valley_width", {
     "TRANSECTS": s1["TRANSECTS"], "CENTER_POINTS": s2["OUTPUT"],
     "VALLEY_LINES": valley, "STREAM_NETWORK": s1["OUTPUT_STREAM"],
-    "LEFT_VFW": TMP, "RIGHT_VFW": TMP, "LEFT_VW": TMP, "RIGHT_VW": TMP, "CENTER_OUT": TMP})
+    "LEFT_VBW": TMP, "RIGHT_VBW": TMP, "LEFT_VW": TMP, "RIGHT_VW": TMP, "CENTER_OUT": TMP})
 
 # [4] LVS, RVS, MVS
 s4 = processing.run("openres:extract_side_slopes", {
-    "CENTER": s3["CENTER_OUT"], "LEFT_VW": s3["LEFT_VW"], "LEFT_VFW": s3["LEFT_VFW"],
-    "RIGHT_VW": s3["RIGHT_VW"], "RIGHT_VFW": s3["RIGHT_VFW"], "RASTER": dem, "OUTPUT": TMP})
+    "CENTER": s3["CENTER_OUT"], "LEFT_VW": s3["LEFT_VW"], "LEFT_VBW": s3["LEFT_VBW"],
+    "RIGHT_VW": s3["RIGHT_VW"], "RIGHT_VBW": s3["RIGHT_VBW"], "RASTER": dem, "OUTPUT": TMP})
 
 # [5] DVS, SIN
 s5 = processing.run("openres:extract_dvs_sinuosity", {
@@ -192,14 +192,14 @@ Contributions are welcome, from bug reports to new tools. See [CONTRIBUTING.md](
 **My inputs are in a geographic CRS (degrees). Will OpenRES work?**
 Reproject every layer to the same projected CRS in meters first. Widths, slopes, and lengths are computed in layer units.
 
-**Some segments have empty VW or VFW values. Why?**
-The transect for that segment did not reach a valley line on both sides within the maximum length, usually because of a gap in the valley boundary layer. Inspect the transect and reference points for that `t_ID`, close the gap, and rerun from tool [1].
+**Some segments have empty VW or VBW values. Why?**
+The transect for that segment did not reach a valley margin on both sides within the maximum length, usually because of a gap in the valley margins layer. Inspect the transect and reference points for that `t_ID`, close the gap, and rerun from tool [1].
 
 **Do I need a channel belt layer?**
 No. Tools [1]–[5] produce the ten core features. The channel belt is needed only for `CBW`, `LCS`, `RCS`, and `CBS`.
 
 **How long should my river segments be?**
-FPZs are typically 5–10 km long, but shhould be matched to the scale of your inquiry. OpenRES computes features for whatever segments you provide, so split the network to the scale of your question. The sample data uses ~2 km segments.
+FPZs are typically 5–10 km long, but should be matched to the scale of your inquiry. OpenRES computes features for whatever segments you provide, so split the network to the scale of your question. The sample data uses ~2 km segments.
 
 ## Citing OpenRES
 
