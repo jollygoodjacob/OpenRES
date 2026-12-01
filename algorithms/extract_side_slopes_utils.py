@@ -63,7 +63,7 @@ def build_pairwise_slope_input(layer_a, layer_b, raster, id_field="t_id"):
 
     Parameters:
         layer_a (QgsVectorLayer): First layer (e.g., VW).
-        layer_b (QgsVectorLayer): Second layer (e.g., VFW).
+        layer_b (QgsVectorLayer): Second layer (e.g., VBW).
         raster (QgsRasterLayer): Elevation raster.
         id_field (str): Common ID field (e.g., 't_id').
 
@@ -85,9 +85,9 @@ def build_pairwise_slope_input(layer_a, layer_b, raster, id_field="t_id"):
             continue
 
         feat1 = dict_a[t_id] #VW Ref
-        feat2 = dict_b[t_id] # VFW Ref
+        feat2 = dict_b[t_id] # VBW Ref
         pt1 = feat1.geometry().asPoint() #VW geometry
-        pt2 = feat2.geometry().asPoint() #VFW geometry
+        pt2 = feat2.geometry().asPoint() #VBW geometry
 
         # Extract elevation
         elev1 = get_elevation_at_point(pt1, raster)
@@ -114,8 +114,8 @@ def build_pairwise_slope_input(layer_a, layer_b, raster, id_field="t_id"):
 
 
 def calculate_side_slopes_from_pairs(center_points_layer,
-                                     left_vw_layer, left_vfw_layer,
-                                     right_vw_layer, right_vfw_layer,
+                                     left_vw_layer, left_vbw_layer,
+                                     right_vw_layer, right_vbw_layer,
                                      elevation_raster,
                                      id_field="t_id"):
     """
@@ -123,10 +123,10 @@ def calculate_side_slopes_from_pairs(center_points_layer,
 
     Parameters:
         center_points_layer (QgsVectorLayer): Centerline points where LVS and RVS will be written.
-        left_vw_layer (QgsVectorLayer): Left side valley wall points.
-        left_vfw_layer (QgsVectorLayer): Left side valley floor wall points.
-        right_vw_layer (QgsVectorLayer): Right side valley wall points.
-        right_vfw_layer (QgsVectorLayer): Right side valley floor wall points.
+        left_vw_layer (QgsVectorLayer): Left side valley margin points.
+        left_vbw_layer (QgsVectorLayer): Left side valley bottom margin points.
+        right_vw_layer (QgsVectorLayer): Right side valley margin points.
+        right_vbw_layer (QgsVectorLayer): Right side valley bottom margin points.
         elevation_raster (QgsRasterLayer): Elevation raster.
         id_field (str): Field to join all layers (e.g., 't_id').
     """
@@ -137,8 +137,8 @@ def calculate_side_slopes_from_pairs(center_points_layer,
     center_points_layer.updateFields()
 
     # Build slope info from raster
-    left_slopes = build_pairwise_slope_input(left_vw_layer, left_vfw_layer, elevation_raster, id_field)
-    right_slopes = build_pairwise_slope_input(right_vw_layer, right_vfw_layer, elevation_raster, id_field)
+    left_slopes = build_pairwise_slope_input(left_vw_layer, left_vbw_layer, elevation_raster, id_field)
+    right_slopes = build_pairwise_slope_input(right_vw_layer, right_vbw_layer, elevation_raster, id_field)
 
     # Start editing
     center_points_layer.startEditing()
@@ -172,6 +172,7 @@ def calculate_side_slopes_from_pairs(center_points_layer,
         else:
             mean_slope = None
         center_points_layer.updateFeature(feature)
+
 
     if center_points_layer.commitChanges():
         print("LVS, RVS, and MVS calculated using elevation raster.")

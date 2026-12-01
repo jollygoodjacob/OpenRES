@@ -28,7 +28,8 @@ from qgis.core import (
     QgsVectorLayer,
     QgsFeature,
     QgsRaster,
-    QgsPointXY
+    QgsPointXY,
+    NULL
 )
 
 from qgis.PyQt.QtCore import QMetaType
@@ -100,6 +101,19 @@ class ExtractDVSAlgorithm(QgsProcessingAlgorithm):
     def createInstance(self):
         return ExtractDVSAlgorithm()
 
+    # Round those outputs - too many decimal places of accuracy is misleading
+    def round_fields(self, layer: QgsVectorLayer, field_names, decimals=2):
+        idxs = [layer.fields().indexFromName(n) for n in field_names]
+        idxs = [i for i in idxs if i != -1]
+
+        layer.startEditing()
+        for f in layer.getFeatures():
+            for i in idxs:
+                v = f[i]
+                if v is not None and v != NULL:
+                    layer.changeAttributeValue(f.id(), i, round(float(v), decimals))
+        layer.commitChanges()
+
     def processAlgorithm(self, parameters, context: QgsProcessingContext, feedback: QgsProcessingFeedback):
         center_layer = self.parameterAsVectorLayer(parameters, self.CENTER_POINTS, context)
         stream_layer = self.parameterAsVectorLayer(parameters, self.STREAM_SEGMENTS, context)
@@ -168,6 +182,8 @@ class ExtractDVSAlgorithm(QgsProcessingAlgorithm):
                 feedback.setProgress(int(100 * i / out_layer.featureCount()))
 
         out_layer.commitChanges()
+
+        self.round_fields(out_layer, ["DVS", "SIN"], decimals=2)
 
         # Save output
         sink, dest_id = self.parameterAsSink(parameters, self.OUTPUT, context,

@@ -87,11 +87,11 @@ class ExtractPointDataAlgorithm(QgsProcessingAlgorithm):
 
     def shortHelpString(self):
         return (
-            "Extracts environmental attributes at segment center points.\n\n"
+            "Extracts environmental attributes at the center of each stream segment.\n\n"
             "For each input point, the algorithm samples:\n"
             "• Elevation (ELE) from a raster\n"
             "• Precipitation (PRE) from a raster\n"
-            "• Geology (GEO) from an intersecting polygon layer\n\n"
+            "• Geologic class (GEO) from an intersecting polygon layer\n\n"
             "Inputs:\n"
             "• Segment Centers Layer (points)\n"
             "• Elevation Raster Layer\n"

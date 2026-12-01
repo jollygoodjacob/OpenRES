@@ -72,7 +72,7 @@ class GenerateTransectsAlgorithm(QgsProcessingAlgorithm):
 
     def initAlgorithm(self, config=None):
         self.addParameter(QgsProcessingParameterFeatureSource(self.RIVER_LAYER, "River Network Layer"))
-        self.addParameter(QgsProcessingParameterFeatureSource(self.LINE_LAYER, "Valley Lines Layer"))
+        self.addParameter(QgsProcessingParameterFeatureSource(self.LINE_LAYER, "Valley Margins Layer"))
         self.addParameter(QgsProcessingParameterNumber(self.EXTENSION_INCREMENT, "Extension Increment (m)", defaultValue=250))
         self.addParameter(QgsProcessingParameterNumber(self.MAX_LENGTH, "Max Length (m)", defaultValue=50000))
         self.addParameter(QgsProcessingParameterFeatureSink(self.TRANSECTS, "Transects"))
@@ -97,11 +97,11 @@ class GenerateTransectsAlgorithm(QgsProcessingAlgorithm):
     def shortHelpString(self):
         return (
             "Generates perpendicular transects for each river segment by extending lines "
-            "from the segment midpoint until intersections with the valley lines are found on "
+            "from the segment midpoint until intersections with the valley margins are found on "
             "both sides.\n\n"
             "Inputs:\n"
             "• River Network Layer: line features (one transect per feature)\n"
-            "• Valley Lines Layer: boundary lines used to stop transect extension\n"
+            "• Valley Margins Layer: boundary lines used to stop transect extension\n"
             "• Extension Increment (m): step size used while extending outward for intersection checks\n"
             "• Max Length (m): maximum extension distance per side\n\n"
             "Outputs:\n"
@@ -110,8 +110,8 @@ class GenerateTransectsAlgorithm(QgsProcessingAlgorithm):
             "• River Network: copy of the input river network with t_ID added/updated\n\n"
             "Notes:\n"
             "• Transects are only created when ≥2 intersections are found on BOTH sides. These intersections "
-            "represent the valley floor boundary (1st intersection) and the top of the constraining valley (2nd intersection)\n"
-            "• The input river layer is not edited in place; an updated output copy is created instead."
+            "represent the valley bottom margin (1st intersection) and the valley margin (2nd intersection)\n"
+            "• The input river layer is not edited in place; an updated output copy is created instead. This layer should be used in all subsequent inputs to OpenRES, as it contains the t_ID for each river segment."
         )
 
 
