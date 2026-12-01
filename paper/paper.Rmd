@@ -7,17 +7,21 @@ tags:
   - Functional Process Zones
   - hydrogeomorphology
 authors:
-  - name: Jacob Nesslage
+  - name: Jacob R. Nesslage
     orcid: 0000-0001-9219-8365
-    affiliation: 1 
+    affiliation: "1, 2" 
     corresponding: true
   - name: Erin L. Hestir
     orcid: 0000-0002-4673-5745
-    affiliation: 1
+    affiliation: 3
 
 affiliations:
- - name: Department of Civil and Environmental Engineering, University of California, Merced, Merced, CA, USA
+ - name: Department of Ecology and Evolutionary Biology, University of California, Santa Cruz, Santa Cruz, CA
    index: 1
+ - name: eDNA Explorer Inc., Mountain View, CA, USA
+   index: 2
+ - name: Department of Civil and Environmental Engineering, University of California, Merced, Merced, CA, USA
+   index: 3
 
 date: 1 May 2026
 bibliography: paper.bib
@@ -25,25 +29,25 @@ bibliography: paper.bib
 
 # Summary
 
-Open Riverine Ecosystem Synthesis (`OpenRES`) is an open-source, modular, and GUI-accessible QGIS plugin that automates the extraction of key hydrogeomorphic features needed for Functional Process Zone (FPZ) classification of river networks. FPZs represent recurring hydrogeomorphic units within river corridors that operate at the reach-to-valley scale. Accurate classification and mapping of these zones are essential for evaluating how spatial variations in hydrogeomorphic structure influence ecological communities and ecosystem functioning within the Riverine Ecosystem Synthesis (RES) framework [@thorp_2006]. However, classification of FPZs has been constrained by the deprecation of standardized GIS tools such as RESonate [@williams_2013], which were commercial and proprietary, and by the continued absence of open-source alternatives capable of extracting the diverse hydrogeomorphic features required for FPZ classification across river networks at scale. This limitation has hindered reproducibility and comparability across studies seeking to test or extend the RES framework. By integrating reproducible methods within a widely adopted open-source GIS platform, `OpenRES` promotes standardization, accessibility, and scalability in riverine ecosystem analyses.
+Open Riverine Ecosystem Synthesis (`OpenRES`) is an open source, modular, and GUI-accessible QGIS plugin that automates the extraction of key hydrogeomorphic features needed for Functional Process Zone (FPZ) classification of river networks. FPZs represent recurring hydrogeomorphic units within river corridors that operate at the reach-to-valley scale. Accurate classification and mapping of these zones are essential for evaluating how spatial variations in hydrogeomorphic structure influence ecological communities and ecosystem functioning within the Riverine Ecosystem Synthesis (RES) framework [@thorp_2006]. However, classification of FPZs has been constrained by the deprecation of standardized GIS tools such as RESonate [@williams_2013], which were commercial and proprietary, and by the continued absence of open-source alternatives capable of extracting the diverse hydrogeomorphic features required for FPZ classification across river networks at scale. This limitation has hindered reproducibility and comparability across studies seeking to test or extend the RES framework. By integrating reproducible methods within a widely adopted open-source GIS platform, `OpenRES` promotes standardization, accessibility, and scalability in riverine ecosystem analyses.
 
 # Statement of need
 
 The Riverine Ecosystem Synthesis (RES) reconceptualizes rivers as downstream mosaics of large, discrete, and repeating hydrogeomorphic patches [@thorp_2010] rather than continuous longitudinal gradients, such as those described by the popular River Continuum Concept [@vannote_1980]. These hydrogeomorphic patches, termed Functional Process Zones, arise from interactions between catchment geomorphology, hydrology, and climate and typically span 5–10 km sections of river [@thorp_2010]. FPZs describe differences in channel and valley structure, floodplain connectivity, and sediment and flow dynamics across watersheds, and have been linked to variation in fish and macroinvertebrate communities and ecosystem properties in rivers across five continents [@thorp_2023].
 
-FPZ classification requires spatially consistent measures of climatic, geologic, and geomorphic features across a watershed, yet collecting these data in the field using “bottom-up” approaches is often impractical. Automated geospatial tools (i.e., “top-down” approaches) therefore play a critical role in enabling watershed scale classification of river networks. `OpenRES` was developed to meet this need by offering a unified, reproducible, and open-source workflow for extracting the hydrogeomorphic features required for FPZ delineation. `OpenRES` is intended for students, instructors, researchers, and practitioners in river science, geomorphology, hydrology, and ecosystem management who use QGIS and need a standardized, open-source tool to delineate FPZs and conduct studies of riverine ecosystems.
+FPZ classification requires spatially consistent measures of climatic, geologic, and geomorphic features across a watershed, yet collecting these data in the field using “bottom-up” approaches is often impractical. Automated geospatial tools (i.e., “top-down” approaches) therefore play a critical role in enabling watershed scale classification of river networks. `OpenRES` was developed to meet this need by offering a unified, reproducible, and open-source workflow for extracting the hydrogeomorphic features required for FPZ delineation. `OpenRES` is intended for students, instructors, researchers, and practitioners in river science, geomorphology, hydrology, and ecosystem management who use QGIS and need a standardized, open source tool to delineate FPZs and conduct studies of riverine ecosystems.
 
 # State of the field
 
-Early operationalization of the RES framework was advanced through the development of the RESonate toolbox by the U.S. Environmental Protection Agency (EPA) [@flotemersch_2010], which provided a workflow for deriving hydrogeomorphic attributes used to delineate FPZs [@williams_2013]. RESonate represented an important step toward translating RES theory into reproducible spatial analysis, enabling early applications of FPZ classification in large river systems. However, the tool was not broadly accessible to many researchers due to software availability constraints and reliance on proprietary ESRI environments (e.g. ArcMap).
+Early operationalization of the RES framework was advanced through the development of the RESonate toolbox by the U.S. Environmental Protection Agency (EPA) [@flotemersch_2010], which provided a workflow for deriving hydrogeomorphic attributes used to delineate FPZs [@williams_2013]. `RESonate` was an important step in translating RES theory into reproducible spatial analysis, enabling applications of FPZ classification in large river systems. However, the tool was not broadly accessible to many researchers due to reliance on proprietary ESRI environments (e.g. ArcMap).
 
-OpenRES builds on this foundation by providing an open-source, publicly available implementation designed for the QGIS ecosystem. At present, it is the only openly available software specifically designed to extract the hydrogeomorphic variables required for FPZ classification within a modern, maintained geospatial platform. By lowering technical barriers to applying RES concepts, OpenRES facilitates broader evaluation of the ecological hypotheses proposed by the Riverine Ecosystem Synthesis, many of which remain underexplored due in part to the historical lack of accessible computational tools..
+`OpenRES` builds on this foundation by providing an open-source, publicly available implementation designed for the QGIS ecosystem. At present, it is the only openly available software specifically designed to extract the hydrogeomorphic variables required for FPZ classification within a modern, maintained geospatial platform. By lowering technical barriers to applying RES concepts, `OpenRES` facilitates broader evaluation of the ecological hypotheses proposed by the Riverine Ecosystem Synthesis, many of which remain underexplored due in part to the historical lack of accessible computational tools.
 
 # Software design
 
-`OpenRES` borrows from the software design and philosophy of the `RESonate` toolbox described in @williams_2013, with the intent of providing users with comparable functionality for extraction and calculation of hydrogeomorphic features \autoref{fig:workflow}. However, OpenRES was developed specifically for the free and open-source QGIS ecosystem, relying only on core QGIS libraries and the natively available GRASS 7 geospatial processing engine. The software adopts a modular design in which individual tools are implemented as QGIS Processing algorithms, allowing users to execute components independently, integrate them into custom workflows, or adapt individual steps for alternative hydrogeomorphic feature definitions. By leveraging the QGIS Processing framework, OpenRES interoperates with other geospatial tools available within QGIS while maintaining minimal external dependencies, improving reproducibility and accessibility.
+`OpenRES` borrows from the software design and philosophy of the `RESonate` toolbox described in @williams_2013, with the intent of providing users with comparable functionality for extraction and calculation of hydrogeomorphic features \autoref{fig:workflow}. However, OpenRES was developed specifically for the free and open source QGIS ecosystem, relying only on core QGIS libraries and the natively available GRASS 7 geospatial processing engine. The software adopts a modular design in which individual tools are implemented as QGIS Processing algorithms, allowing users to execute components independently, integrate them into custom workflows, or adapt individual steps for alternative hydrogeomorphic feature definitions. By leveraging the QGIS Processing framework, OpenRES interoperates with other geospatial tools available within QGIS while maintaining minimal external dependencies, improving reproducibility and accessibility.
 
-![Flow chart summarizing processing steps in functional process zone classification using OpenRES and the data inputs used and data products produced in each step.](JOSS_diagram.png)
+![Flow chart summarizing the processing steps in Functional Process Zone classification using OpenRES and the data inputs used and data products produced in each step.](JOSS_diagram.png)
 
 : Workflow for functional process zone classification using `OpenRES`. \label{fig:workflow}
 
@@ -54,17 +58,17 @@ There are five required datasets and one optional dataset needed prior to the ex
 Input GIS Layers (User provided)
 
 -   Mean annual precipitation (raster)
--   Digital Elevation Model (\<= 30 m DEM, raster)
+-   Digital Elevation Model (raster)
 -   Simplified geologic class layer (i.e., alluvial, non-alluvial, bedrock; vector - polygon).
 -   Stream network (vector - line)
--   Valley-boundary layer (vector - line)
+-   Valley margins layer (vector - line)
 -   (Optional) Channel belt layer (vector - line)
 
-Here, there are two notable differences from `RESonate`. First, the stream network does not need to be “inverted” (i.e., stream direction moving from confluence to headwaters rather than the standard headwaters to confluence), which makes it much easier to use publicly available stream networks, such as the NHDPlusv2 dataset available in the United States [@nhdplusv2]. Second, the valley floor polygon and microsheds polygon layers needed for `RESonate` are replaced with a single valley-boundaries line layer to reduce the risk of erroneous calculations in the valley widths and side slopes calculation. `OpenRES` provides the tools to generate the valley-boundary layer and channel belt layer, which are covered in the next section.
+Here, there are two notable differences from `RESonate`. First, the stream network does not need to be “inverted” (i.e., stream direction moving from confluence to headwaters rather than the standard headwaters to confluence), which makes it much easier to use publicly available stream networks, such as the NHDPlus datasets available in the United States [@nhdplusv2]. Second, the valley floor polygon and microsheds polygon layers needed for `RESonate` are replaced with a single valley margins line layer to reduce the risk of erroneous calculations in the valley widths and side slopes calculation. `OpenRES` provides the tools to generate the valley-boundary layer and channel belt layer, which are covered in the next section.
 
 ## OpenRES functionality
 
-`OpenRES` includes geomorphology utility tools to help users prepare the valley boundaries and channel belt layers required for subsequent feature extraction \autoref{tab:geomorph-tools}:
+`OpenRES` includes utilities to help users prepare the valley boundaries and channel belt layers required for subsequent feature extraction \autoref{tab:geomorph-tools}:
 
 | Tool                             | Purpose                                                                                                                                    | Output                | GIS Data Type    |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------- | ---------------- |

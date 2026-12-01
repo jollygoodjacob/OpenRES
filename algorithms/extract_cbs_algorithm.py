@@ -25,8 +25,8 @@ from qgis.core import (
     QgsProcessingFeedback,
     QgsProcessingException,
     QgsFeatureSink,
-    QgsFields, QgsField, QgsFeature,
-    QgsGeometry, QgsWkbTypes, QgsVariantUtils
+    QgsFields, QgsField, QgsFeature, QgsVectorLayer,
+    QgsGeometry, QgsWkbTypes, QgsVariantUtils, NULL
 )
 
 from qgis.PyQt.QtCore import QMetaType
@@ -81,10 +81,10 @@ class ExtractCBSAlgorithm(QgsProcessingAlgorithm):
     def shortHelpString(self):
         return (
             "Computes channel belt sinuosity metrics for each segment center: left (LCS), "
-            "right (RCS), and mean channel-belt sinuosity (CBS).\n\n"
+            "right (RCS), and mean channel belt sinuosity (CBS).\n\n"
             "For each t_ID and side (LEFT/RIGHT), sinuosity is calculated as:\n"
-            "• line length / straight-line distance between endpoints\n"
-            "If multiple channel-belt features exist for a side, the longest is used.\n\n"
+            "• line length / straight line distance between endpoints\n"
+            "If multiple channel belt features exist for a side, the longest is used.\n\n"
             "Inputs:\n"
             "• Segment Centers Layer (points; must include t_ID)\n"
             "• Channel Belt Layer (lines; must include t_ID and side = LEFT/RIGHT)\n\n"
@@ -169,6 +169,13 @@ class ExtractCBSAlgorithm(QgsProcessingAlgorithm):
             return 1.0
         return L / chord
 
+    @staticmethod
+    def round_or_none(value, decimals=2):
+        """Round a number, passing None/NULL through unchanged."""
+        if value is None or value == NULL:
+            return None
+        return round(float(value), decimals)
+
     # ---------------- Core ----------------
     def processAlgorithm(self, params, context: QgsProcessingContext, feedback: QgsProcessingFeedback):
         centers = self.parameterAsVectorLayer(params, self.CENTER_POINTS, context)
@@ -203,7 +210,7 @@ class ExtractCBSAlgorithm(QgsProcessingAlgorithm):
             if current is None or g.length() > current.length():
                 by_tid_side[tid][side] = g
 
-        # Prepare output schema: centers + LCS/RCS/MCS
+        # Prepare output schema: centers + LCS/RCS/CBS
         out_fields = QgsFields(centers.fields())
         if out_fields.indexFromName("LCS") == -1:
             out_fields.append(QgsField("LCS", DOUBLE))
@@ -255,9 +262,9 @@ class ExtractCBSAlgorithm(QgsProcessingAlgorithm):
             if (lcs is not None) and (rcs is not None):
                 mcs = 0.5 * (lcs + rcs)
 
-            of.setAttribute("LCS", lcs)
-            of.setAttribute("RCS", rcs)
-            of.setAttribute("CBS", mcs)
+            of.setAttribute("LCS", self.round_or_none(lcs))
+            of.setAttribute("RCS", self.round_or_none(rcs))
+            of.setAttribute("CBS", self.round_or_none(mcs))
 
             sink.addFeature(of, QgsFeatureSink.FastInsert)
 
@@ -265,6 +272,7 @@ class ExtractCBSAlgorithm(QgsProcessingAlgorithm):
                 feedback.pushInfo(self.tr(f"Processed {i+1}/{total} centers..."))
             feedback.setProgress(int(100 * (i + 1) / total))
 
+        
         center_layer = context.getMapLayer(dest_id)
         if center_layer:
             symbol = center_layer.renderer().symbol()

@@ -28,6 +28,7 @@ from qgis.core import (
     QgsProcessingContext,
     QgsProcessingFeedback,
     QgsFields,
+    NULL
 )
 
 from qgis.PyQt.QtCore import QMetaType
@@ -53,18 +54,18 @@ from .icon_utils import openres_icon
 class ExtractSideSlopesAlgorithm(QgsProcessingAlgorithm):
     CENTER = 'CENTER'
     LEFT_VW = 'LEFT_VW'
-    LEFT_VFW = 'LEFT_VFW'
+    LEFT_VBW = 'LEFT_VBW'
     RIGHT_VW = 'RIGHT_VW'
-    RIGHT_VFW = 'RIGHT_VFW'
+    RIGHT_VBW = 'RIGHT_VBW'
     RASTER = 'RASTER'
     OUTPUT = 'OUTPUT'
 
     def initAlgorithm(self, config=None):
         self.addParameter(QgsProcessingParameterFeatureSource(self.CENTER, "Segment Centers Layer", [QgsProcessing.TypeVectorPoint]))
         self.addParameter(QgsProcessingParameterFeatureSource(self.LEFT_VW, "Left Valley Width Reference Layer", [QgsProcessing.TypeVectorPoint]))
-        self.addParameter(QgsProcessingParameterFeatureSource(self.LEFT_VFW, "Left Valley Floor Width Reference Layer", [QgsProcessing.TypeVectorPoint]))
+        self.addParameter(QgsProcessingParameterFeatureSource(self.LEFT_VBW, "Left Valley Bottom Width Reference Layer", [QgsProcessing.TypeVectorPoint]))
         self.addParameter(QgsProcessingParameterFeatureSource(self.RIGHT_VW, "Right Valley Width Reference Layer", [QgsProcessing.TypeVectorPoint]))
-        self.addParameter(QgsProcessingParameterFeatureSource(self.RIGHT_VFW, "Right Valley Floor Width Reference Layer", [QgsProcessing.TypeVectorPoint]))
+        self.addParameter(QgsProcessingParameterFeatureSource(self.RIGHT_VBW, "Right Valley Bottom Width Reference Layer", [QgsProcessing.TypeVectorPoint]))
         self.addParameter(QgsProcessingParameterRasterLayer(self.RASTER, "Elevation Raster Layer"))
         self.addParameter(QgsProcessingParameterFeatureSink(self.OUTPUT, "[4] Segment Centers"))
 
@@ -87,11 +88,11 @@ class ExtractSideSlopesAlgorithm(QgsProcessingAlgorithm):
         return (
             "Computes left, right, and mean valley side slopes (LVS, RVS, MVS) "
             "for each segment center using elevation differences between valley "
-            "floor width and valley width reference points.\n\n"
+            "bottom width and valley width reference points.\n\n"
             "Inputs:\n"
             "• Segment Centers Layer (points; must include t_ID)\n"
             "• Left / Right Valley Width (VW) reference points\n"
-            "• Left / Right Valley Floor Width (VFW) reference points\n"
+            "• Left / Right Valley Bottom Width (VBW) reference points\n"
             "• Elevation Raster Layer\n\n"
             "Output:\n"
             "• [4] Segment Centers with added LVS, RVS, and MVS attributes\n\n"
@@ -103,13 +104,26 @@ class ExtractSideSlopesAlgorithm(QgsProcessingAlgorithm):
     def createInstance(self):
         return ExtractSideSlopesAlgorithm()
 
+    # Round those outputs - too many decimal places of accuracy is misleading
+    def round_fields(self, layer: QgsVectorLayer, field_names, decimals=2):
+        idxs = [layer.fields().indexFromName(n) for n in field_names]
+        idxs = [i for i in idxs if i != -1]
+
+        layer.startEditing()
+        for f in layer.getFeatures():
+            for i in idxs:
+                v = f[i]
+                if v is not None and v != NULL:
+                    layer.changeAttributeValue(f.id(), i, round(float(v), decimals))
+        layer.commitChanges()
+
     def processAlgorithm(self, parameters, context: QgsProcessingContext, feedback: QgsProcessingFeedback):
 
         center = self.parameterAsVectorLayer(parameters, self.CENTER, context)
         left_vw = self.parameterAsVectorLayer(parameters, self.LEFT_VW, context)
-        left_vfw = self.parameterAsVectorLayer(parameters, self.LEFT_VFW, context)
+        left_vbw = self.parameterAsVectorLayer(parameters, self.LEFT_VBW, context)
         right_vw = self.parameterAsVectorLayer(parameters, self.RIGHT_VW, context)
-        right_vfw = self.parameterAsVectorLayer(parameters, self.RIGHT_VFW, context)
+        right_vbw = self.parameterAsVectorLayer(parameters, self.RIGHT_VBW, context)
         raster = self.parameterAsRasterLayer(parameters, self.RASTER, context)
 
         # Make an in-memory copy to edit safely
@@ -122,7 +136,9 @@ class ExtractSideSlopesAlgorithm(QgsProcessingAlgorithm):
         temp_center_data.addFeatures(features)
 
         # Run slope calculation and write LVS/RVS
-        calculate_side_slopes_from_pairs(temp_center, left_vw, left_vfw, right_vw, right_vfw, raster)
+        calculate_side_slopes_from_pairs(temp_center, left_vw, left_vbw, right_vw, right_vbw, raster)
+
+        self.round_fields(temp_center, ["LVS","RVS","MVS"], decimals=2)
 
         # Output to user-defined destination
         sink, dest_id = self.parameterAsSink(parameters, self.OUTPUT, context,

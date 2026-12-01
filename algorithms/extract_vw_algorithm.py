@@ -65,8 +65,8 @@ class ExtractVWAlgorithm(QgsProcessingAlgorithm):
     CENTER_POINTS = 'CENTER_POINTS'
     VALLEY_LINES = 'VALLEY_LINES'
     STREAM_NETWORK = 'STREAM_NETWORK'
-    LEFT_VFW = 'LEFT_VFW'
-    RIGHT_VFW = 'RIGHT_VFW'
+    LEFT_VBW = 'LEFT_VBW'
+    RIGHT_VBW = 'RIGHT_VBW'
     LEFT_VW = 'LEFT_VW'
     RIGHT_VW = 'RIGHT_VW'
     CENTER_OUT = 'CENTER_OUT'
@@ -74,11 +74,11 @@ class ExtractVWAlgorithm(QgsProcessingAlgorithm):
     def initAlgorithm(self, config=None):
         self.addParameter(QgsProcessingParameterFeatureSource(self.TRANSECTS, "Transects Layer", [QgsProcessing.TypeVectorLine]))
         self.addParameter(QgsProcessingParameterFeatureSource(self.CENTER_POINTS, "Segment Centers Layer", [QgsProcessing.TypeVectorPoint]))
-        self.addParameter(QgsProcessingParameterFeatureSource(self.VALLEY_LINES, "Valley Lines Layer", [QgsProcessing.TypeVectorLine]))
+        self.addParameter(QgsProcessingParameterFeatureSource(self.VALLEY_LINES, "Valley Margins Layer", [QgsProcessing.TypeVectorLine]))
         self.addParameter(QgsProcessingParameterFeatureSource(self.STREAM_NETWORK, "River Network Layer", [QgsProcessing.TypeVectorLine]))
 
-        self.addParameter(QgsProcessingParameterFeatureSink(self.LEFT_VFW, "Left VFW Reference"))
-        self.addParameter(QgsProcessingParameterFeatureSink(self.RIGHT_VFW, "Right VFW Reference"))
+        self.addParameter(QgsProcessingParameterFeatureSink(self.LEFT_VBW, "Left VBW Reference"))
+        self.addParameter(QgsProcessingParameterFeatureSink(self.RIGHT_VBW, "Right VBW Reference"))
         self.addParameter(QgsProcessingParameterFeatureSink(self.LEFT_VW, "Left VW Reference"))
         self.addParameter(QgsProcessingParameterFeatureSink(self.RIGHT_VW, "Right VW Reference"))
         self.addParameter(QgsProcessingParameterFeatureSink(self.CENTER_OUT, "[3] Segment Centers"))
@@ -100,22 +100,22 @@ class ExtractVWAlgorithm(QgsProcessingAlgorithm):
 
     def shortHelpString(self):
         return (
-            "Computes valley-floor width (VFW), valley width (VW), and their ratio (RAT) for each "
-            "segment center using transects and valley boundary lines.\n\n"
+            "Computes valley bottom width (VBW), valley width (VW), and their ratio (RAT) for each "
+            "segment center using transects and valley margins.\n\n"
             "The algorithm finds two intersections on the left and right side of each transect:\n"
-            "• 1st intersection pair → VFW reference points\n"
+            "• 1st intersection pair → VBW reference points\n"
             "• 2nd intersection pair → VW reference points\n\n"
             "Inputs:\n"
             "• Transects Layer (lines)\n"
             "• Segment Centers Layer (points; must include t_ID)\n"
-            "• Valley Lines Layer (lines)\n"
+            "• Valley Margins Layer (lines)\n"
             "• River Network Layer (lines)\n\n"
             "Outputs:\n"
-            "• Left/Right VFW Reference (points)\n"
+            "• Left/Right VBW Reference (points)\n"
             "• Left/Right VW Reference (points)\n"
-            "• [3] Segment Centers with added fields VFW, VW, and RAT\n\n"
+            "• [3] Segment Centers with added fields VBW, VW, and RAT\n\n"
             "Notes:\n"
-            "• RAT = VW / VFW (null when VFW is 0 or missing)."
+            "• RAT = VW / VBW (null when VBW is 0 or missing)."
         )
 
 
@@ -131,7 +131,7 @@ class ExtractVWAlgorithm(QgsProcessingAlgorithm):
                 layer.updateFields()
 
             vw_idx = layer.fields().indexFromName("VW")
-            vfw_idx = layer.fields().indexFromName("VFW")
+            vbw_idx = layer.fields().indexFromName("VBW")
             rat_idx = layer.fields().indexFromName("RAT")
 
             layer.startEditing()
@@ -139,12 +139,12 @@ class ExtractVWAlgorithm(QgsProcessingAlgorithm):
 
             for i, f in enumerate(layer.getFeatures()):
                 vw = f[vw_idx]
-                vfw = f[vfw_idx]
+                vbw = f[vbw_idx]
 
-                if vw is None or vfw is None or vw == NULL or vfw == NULL: # condiional to account for NULLs
+                if vw is None or vbw is None or vw == NULL or vbw == NULL: # condiional to account for NULLs
                     rat_val = None  # or -9999
                 else:
-                    rat_val = float(vw) / float(vfw) if float(vfw) != 0 else None # no dividing by 0
+                    rat_val = float(vw) / float(vbw) if float(vbw) != 0 else None # no dividing by 0
 
                 f[rat_idx] = rat_val
                 layer.updateFeature(f)
@@ -153,6 +153,19 @@ class ExtractVWAlgorithm(QgsProcessingAlgorithm):
                     feedback.setProgress(int(100 * i / count))
 
             layer.commitChanges()
+
+    # Round those outputs - too many decimal places of accuracy is misleading
+    def round_fields(self, layer: QgsVectorLayer, field_names, decimals=2):
+        idxs = [layer.fields().indexFromName(n) for n in field_names]
+        idxs = [i for i in idxs if i != -1]
+
+        layer.startEditing()
+        for f in layer.getFeatures():
+            for i in idxs:
+                v = f[i]
+                if v is not None and v != NULL:
+                    layer.changeAttributeValue(f.id(), i, round(float(v), decimals))
+        layer.commitChanges()
 
     def processAlgorithm(self, parameters, context: QgsProcessingContext, feedback: QgsProcessingFeedback):
 
@@ -178,8 +191,8 @@ class ExtractVWAlgorithm(QgsProcessingAlgorithm):
 
         
         # Create memory layers
-        left_vfw, left_fields = create_output_layer("Left_VFW")
-        right_vfw, _ = create_output_layer("Right_VFW")
+        left_vbw, left_fields = create_output_layer("Left_VBW")
+        right_vbw, _ = create_output_layer("Right_VBW")
         left_vw, _ = create_output_layer("Left_VW")
         right_vw, _ = create_output_layer("Right_VW")
 
@@ -187,36 +200,38 @@ class ExtractVWAlgorithm(QgsProcessingAlgorithm):
         left1, left2, right1, right2 = find_two_intersections_by_side(transects, valley_lines, stream_network)
 
         # Add features to layers
-        add_points_in_batch(left1, left_vfw, "left")
-        add_points_in_batch(right1, right_vfw, "right")
+        add_points_in_batch(left1, left_vbw, "left")
+        add_points_in_batch(right1, right_vbw, "right")
         add_points_in_batch(left2, left_vw, "left")
         add_points_in_batch(right2, right_vw, "right")
 
         # Save temporary layers to outputs
-        left_vfw_id  = self.save_output_layer(left_vfw,  parameters, self.LEFT_VFW,  context)
-        right_vfw_id = self.save_output_layer(right_vfw, parameters, self.RIGHT_VFW, context)
+        left_vbw_id  = self.save_output_layer(left_vbw,  parameters, self.LEFT_VBW,  context)
+        right_vbw_id = self.save_output_layer(right_vbw, parameters, self.RIGHT_VBW, context)
         left_vw_id   = self.save_output_layer(left_vw,   parameters, self.LEFT_VW,   context)
         right_vw_id  = self.save_output_layer(right_vw,  parameters, self.RIGHT_VW,  context)
         
 
         # Compute valley widths and get updated layer
-        center_updated1 = compute_valley_width(center, left1, right1, out_field="VFW")
+        center_updated1 = compute_valley_width(center, left1, right1, out_field="VBW")
         center_updated2 = compute_valley_width(center_updated1, left2, right2, out_field="VW")
 
         if center_updated2.isValid():
             center_updated2.setCrs(centers_crs)
 
-        # Ratio of VW:VFW calculation
+        # Ratio of VW:VBW calculation
         self.add_ratio_field(center_updated2, feedback)
+
+        self.round_fields(center_updated2, ["VBW", "VW", "RAT"], decimals=2)
 
         center_id    = self.save_output_layer(center_updated2, parameters, self.CENTER_OUT, context)
 
-        left_vfw_layer = context.getMapLayer(left_vfw_id)
-        if left_vfw_layer:
-            symbol = left_vfw_layer.renderer().symbol()
+        left_vbw_layer = context.getMapLayer(left_vbw_id)
+        if left_vbw_layer:
+            symbol = left_vbw_layer.renderer().symbol()
             symbol.setColor(QColor(180,0,0))  # red
             symbol.setSize(3) # 3 mm
-            left_vfw_layer.triggerRepaint()
+            left_vbw_layer.triggerRepaint()
             
 
         left_vw_layer = context.getMapLayer(left_vw_id)
@@ -230,12 +245,12 @@ class ExtractVWAlgorithm(QgsProcessingAlgorithm):
             left_vw_layer.triggerRepaint()
             feedback.pushInfo("Applied red symbology to left intersections.")
 
-        right_vfw_layer = context.getMapLayer(right_vfw_id)
-        if right_vfw_layer:
-            symbol = right_vfw_layer.renderer().symbol()
+        right_vbw_layer = context.getMapLayer(right_vbw_id)
+        if right_vbw_layer:
+            symbol = right_vbw_layer.renderer().symbol()
             symbol.setColor(QColor(0,180,0))  # green
             symbol.setSize(3) # 3 mm
-            right_vfw_layer.triggerRepaint()
+            right_vbw_layer.triggerRepaint()
             
 
         right_vw_layer = context.getMapLayer(right_vw_id)
@@ -252,14 +267,14 @@ class ExtractVWAlgorithm(QgsProcessingAlgorithm):
         center_layer = context.getMapLayer(center_id)
         if center_layer:
             symbol = center_layer.renderer().symbol()
-            symbol.setColor(QColor(0,0,255))  # red
+            symbol.setColor(QColor(0,0,255))  # blue
             symbol.setSize(3) # 3 mm
             center_layer.triggerRepaint()
             feedback.pushInfo("Applied blue symbology to segment centers.")
             
         return {
-            self.LEFT_VFW: left_vfw_id,
-            self.RIGHT_VFW: right_vfw_id,
+            self.LEFT_VBW: left_vbw_id,
+            self.RIGHT_VBW: right_vbw_id,
             self.LEFT_VW: left_vw_id,
             self.RIGHT_VW: right_vw_id,
             self.CENTER_OUT: center_id

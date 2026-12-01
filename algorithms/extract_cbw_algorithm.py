@@ -31,6 +31,7 @@ from qgis.core import (
     QgsPointXY,
     QgsSpatialIndex,
     QgsFields,
+    NULL
 )
 
 from qgis.PyQt.QtCore import QMetaType
@@ -114,6 +115,19 @@ class ExtractCBWAlgorithm(QgsProcessingAlgorithm):
     def createInstance(self):
         return ExtractCBWAlgorithm()
 
+    # Round those outputs - too many decimal places of accuracy is misleading
+    def round_fields(self, layer: QgsVectorLayer, field_names, decimals=2):
+        idxs = [layer.fields().indexFromName(n) for n in field_names]
+        idxs = [i for i in idxs if i != -1]
+
+        layer.startEditing()
+        for f in layer.getFeatures():
+            for i in idxs:
+                v = f[i]
+                if v is not None and v != NULL:
+                    layer.changeAttributeValue(f.id(), i, round(float(v), decimals))
+        layer.commitChanges()
+
     def processAlgorithm(self, parameters, context: QgsProcessingContext, feedback: QgsProcessingFeedback):
 
         transects = self.parameterAsVectorLayer(parameters, self.TRANSECTS, context)
@@ -158,6 +172,7 @@ class ExtractCBWAlgorithm(QgsProcessingAlgorithm):
         # Compute valley widths and get updated layer
         center_updated = compute_valley_width(center, left1, right1, out_field="CBW")
 
+        self.round_fields(center_updated, ["CBW"], decimals=2)
 
         if center_updated.isValid():
             center_updated.setCrs(centers_crs)
