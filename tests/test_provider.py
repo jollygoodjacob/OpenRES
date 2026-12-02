@@ -47,8 +47,8 @@ class TestProvider(unittest.TestCase):
         for a in bootstrap.provider().algorithms():
             with self.subTest(algorithm=a.name()):
                 self.assertTrue(a.displayName())
-                self.assertIn(a.groupId(), {"feature_extraction", "geomorphology"})
-                self.assertTrue(a.shortHelpString(), "missing help text"self.assertIn(a.groupId(), {"feature_extraction", "utilities"})   # was "geomorphology")
+                self.assertIn(a.groupId(), {"feature_extraction", "utilities"})
+                self.assertTrue(a.shortHelpString(), "missing help text")
 
 
 class TestMetadata(unittest.TestCase):
