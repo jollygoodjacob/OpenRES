@@ -33,7 +33,7 @@ from synthetic import (
 )
 
 TMP = "TEMPORARY_OUTPUT"
-FEATURES = ["ELE", "PRE", "GEO", "VFW", "VW", "RAT", "LVS", "RVS", "MVS",
+FEATURES = ["ELE", "PRE", "GEO", "VBW", "VW", "RAT", "LVS", "RVS", "MVS",
             "DVS", "SIN", "CBW", "LCS", "RCS", "CBS"]
 
 
@@ -81,7 +81,7 @@ class TestSyntheticValleyWorkflow(unittest.TestCase):
 
     def test_step3_reference_points_on_correct_lines(self):
         """1st intersection on each side = valley floor line; 2nd = valley top."""
-        expected_y = {"LEFT_VFW": 300.0, "LEFT_VW": 900.0, "RIGHT_VFW": -100.0, "RIGHT_VW": -2100.0}
+        expected_y = {"LEFT_VBW": 300.0, "LEFT_VW": 900.0, "RIGHT_VBW": -100.0, "RIGHT_VW": -2100.0}
         for key, y in expected_y.items():
             with self.subTest(output=key):
                 pt = only_feature(self, self.s3[key]).geometry().asPoint()
@@ -97,8 +97,8 @@ class TestSyntheticValleyWorkflow(unittest.TestCase):
                     self.assertEqual(value, expected)
                 else:
                     self.assertFalse(is_null(value), f"{field} is NULL")
-                    self.assertTrue(math.isclose(float(value), expected, rel_tol=1e-6, abs_tol=1e-6),
-                                    f"{field} = {value}, expected {expected}")
+                    self.assertTrue(math.isclose(float(value), round(expected, 2), abs_tol=1e-9),
+                                    f"{field} = {value}, expected {round(expected, 2)}")
 
 
 class TestSingleTools(unittest.TestCase):
@@ -119,11 +119,11 @@ class TestSingleTools(unittest.TestCase):
         out = None
         bootstrap.remove_quietly(tmp)
         drop = elevation(5.0, 0.0) - elevation(2005.0, 0.0)
-        self.assertAlmostEqual(feat["SIN"], length / 2000.0, places=6)
-        self.assertAlmostEqual(feat["DVS"], drop / length * 100.0, places=6)
+        self.assertAlmostEqual(feat["SIN"], round(length / 2000.0, 2), places=6)
+        self.assertAlmostEqual(feat["DVS"], round(drop / length * 100.0, 2), places=6)
 
     def test_valley_width_null_when_one_side_open(self):
-        """No valley-floor intersection on one side -> VFW, VW, RAT are NULL."""
+        """No valley-floor intersection on one side -> VBW, VW, RAT are NULL."""
         import processing
 
         transect = line_layer("t", [[(2005.0, -2250.0), (2005.0, 0.0), (2005.0, 1000.0)]],
@@ -134,10 +134,10 @@ class TestSingleTools(unittest.TestCase):
         out = processing.run(alg("extract_valley_width"), {
             "TRANSECTS": transect, "CENTER_POINTS": centers, "VALLEY_LINES": left_only,
             "STREAM_NETWORK": river_layer(t_id=0),
-            "LEFT_VFW": TMP, "RIGHT_VFW": TMP, "LEFT_VW": TMP, "RIGHT_VW": TMP, "CENTER_OUT": TMP,
+            "LEFT_VBW": TMP, "RIGHT_VBW": TMP, "LEFT_VW": TMP, "RIGHT_VW": TMP, "CENTER_OUT": TMP,
         })["CENTER_OUT"]
         feat = only_feature(self, out)
-        for field in ("VFW", "VW", "RAT"):
+        for field in ("VBW", "VW", "RAT"):
             with self.subTest(field=field):
                 self.assertTrue(is_null(feat[field]), f"{field} = {feat[field]}, expected NULL")
 

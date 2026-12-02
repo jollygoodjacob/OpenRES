@@ -37,9 +37,9 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-FEATURES = ["ELE", "PRE", "GEO", "VFW", "VW", "RAT", "LVS", "RVS", "MVS",
+FEATURES = ["ELE", "PRE", "GEO", "VBW", "VW", "RAT", "LVS", "RVS", "MVS",
             "DVS", "SIN", "CBW", "LCS", "RCS", "CBS"]
-UNITS = {"ELE": "m", "PRE": "mm", "VFW": "m", "VW": "m", "CBW": "m",
+UNITS = {"ELE": "m", "PRE": "mm", "VBW": "m", "VW": "m", "CBW": "m",
          "LVS": "%", "RVS": "%", "MVS": "%", "DVS": "%"}
 
 
@@ -202,7 +202,7 @@ def inspect_synthetic(out_dir):
             layer = _save_vector(layer, gpkg, f"input_{key}")
         _style(layer, title)
         layers.append((title, layer))
-    _label(layers[0][1], "'VFW ' || round(\"VFW\") || ' m   VW ' || round(\"VW\") || ' m   CBW ' || round(\"CBW\") || ' m'")
+    _label(layers[0][1], "'VBW ' || round(\"VBW\") || ' m   VW ' || round(\"VW\") || ' m   CBW ' || round(\"CBW\") || ' m'")
     _save_csv(final, folder / "synthetic_valley_features.csv")
     group = _add_group("OpenRES test: synthetic valley", layers)
     print(f"\nSaved to: {folder}")
@@ -241,7 +241,7 @@ def inspect_eerste(out_dir):
     checks = {
         "ELE missing or -9999": lambda f: _is_null(f["ELE"]) or f["ELE"] == -9999,
         "PRE missing or <= 0": lambda f: _is_null(f["PRE"]) or f["PRE"] <= 0,
-        "VFW > VW (floor wider than valley)": lambda f: not _is_null(f["VFW"]) and not _is_null(f["VW"]) and f["VFW"] > f["VW"],
+        "VBW > VW (valley floor wider than valley)": lambda f: not _is_null(f["VBW"]) and not _is_null(f["VW"]) and f["VBW"] > f["VW"],
         "RAT < 1": lambda f: not _is_null(f["RAT"]) and f["RAT"] < 1,
         "negative slope (LVS/RVS/MVS/DVS)": lambda f: any(not _is_null(f[k]) and f[k] < 0 for k in ("LVS", "RVS", "MVS", "DVS")),
         "sinuosity < 1 (SIN/LCS/RCS/CBS)": lambda f: any(not _is_null(f[k]) and f[k] < 1 - 1e-9 for k in ("SIN", "LCS", "RCS", "CBS")),
@@ -306,10 +306,10 @@ def main():
         print("""
 WHAT TO LOOK AT
 * The map is zoomed to the synthetic valley. The blue point is the segment centre,
-  labelled with VFW, VW and CBW. Red points are where the transect meets the
-  valley-floor lines, dark red the valley-top lines, green the channel belt.
+  labelled with VBW, VW and CBW. Red points are where the transect meets the
+  valley bottom margin lines, dark red the valley margin lines, green the channel belt.
 * Measure it yourself: View > Measure > Measure Line, click the left and right
-  valley-floor (red) points: that distance is VFW (should be 400 m). Do the same
+  valley-floor (red) points: that distance is VBW (should be 400 m). Do the same
   for the dark red points (VW, 3000 m) and the green points (CBW, 130 m).
 * Open the attribute table of "[7] Segment centers - all 15 features" to see
   every value. Use the Identify tool on the DEM to check elevations.

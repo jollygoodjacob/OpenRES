@@ -51,7 +51,7 @@ except AttributeError:
     LONG_LONG = QVariant.LongLong
     
 from qgis.PyQt.QtGui import QColor
-from ..extract_valley_width import (
+from .extract_vw_utils import (
     find_one_intersection_by_side,
     add_points_in_batch,
     compute_valley_width

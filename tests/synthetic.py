@@ -28,7 +28,7 @@ Geometry (projected CRS, metres; river flows in +x, so +y is river-left)::
 The valley is deliberately asymmetric: transect extension stops at 1000 m on
 the left and 2250 m on the right, so the transect's own midpoint sits 625 m
 from the river, beyond the right valley-floor line. This is the case that
-exposed the VFW reference-point bug.
+exposed the VBW reference-point bug.
 
 Elevation  z(x, y) = 100 - 0.01 (x - 5) + { 0.10 y   if y > 0
                                            { 0.05 |y| if y <= 0
@@ -69,7 +69,7 @@ GEOLOGY = "alluvial"
 
 # ---- analytic expectations -------------------------------------------------
 EXPECTED = {
-    "VFW": VALLEY_Y["left_floor"] - VALLEY_Y["right_floor"],          # 400
+    "VBW": VALLEY_Y["left_floor"] - VALLEY_Y["right_floor"],          # 400
     "VW": VALLEY_Y["left_top"] - VALLEY_Y["right_top"],               # 3000
     "LVS": 10.0,   # 0.10 rise per metre of run, in percent
     "RVS": 5.0,    # 0.05 rise per metre of run, in percent
@@ -81,7 +81,7 @@ EXPECTED = {
     "CBW": BELT_LEFT_Y - (-80.0),                                     # 130
     "LCS": 1.0,
 }
-EXPECTED["RAT"] = EXPECTED["VW"] / EXPECTED["VFW"]
+EXPECTED["RAT"] = EXPECTED["VW"] / EXPECTED["VBW"]
 EXPECTED["MVS"] = (EXPECTED["LVS"] + EXPECTED["RVS"]) / 2.0
 EXPECTED["RCS"] = (2 * math.hypot(1000.0, 100.0) + 2 * math.hypot(800.0, 100.0) + 400.0) / 4000.0
 EXPECTED["CBS"] = (EXPECTED["LCS"] + EXPECTED["RCS"]) / 2.0
@@ -93,9 +93,9 @@ EXPLAIN = {
     "ELE": "DEM at the segment centre (2005, 0): 100 - 0.01 x (2005 - 5) = 80 m",
     "PRE": "precipitation raster is 750 everywhere",
     "GEO": "one geology polygon covering everything, class 'alluvial'",
-    "VFW": "valley-floor lines at y = +300 and y = -100: 300 + 100 = 400 m",
-    "VW":  "valley-top lines at y = +900 and y = -2100: 900 + 2100 = 3000 m",
-    "RAT": "VW / VFW = 3000 / 400 = 7.5",
+    "VBW": "valley bottom margin lines at y = +300 and y = -100: 300 + 100 = 400 m",
+    "VW":  "valley margin lines at y = +900 and y = -2100: 900 + 2100 = 3000 m",
+    "RAT": "VW / VBW = 3000 / 400 = 7.5",
     "LVS": "left side rises 60 m between floor (y=300) and top (y=900) lines: 60 / 600 = 10 %",
     "RVS": "right side rises 100 m between floor (y=-100) and top (y=-2100) lines: 100 / 2000 = 5 %",
     "MVS": "(LVS + RVS) / 2 = (10 + 5) / 2 = 7.5 %",

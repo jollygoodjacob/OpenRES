@@ -86,11 +86,11 @@ def run_workflow(river, valley, belt, geology, geology_field, dem, precip):
     s3 = processing.run(alg("extract_valley_width"), {
         "TRANSECTS": s1["TRANSECTS"], "CENTER_POINTS": s2["OUTPUT"],
         "VALLEY_LINES": valley, "STREAM_NETWORK": s1["OUTPUT_STREAM"],
-        "LEFT_VFW": TMP, "RIGHT_VFW": TMP, "LEFT_VW": TMP, "RIGHT_VW": TMP, "CENTER_OUT": TMP,
+        "LEFT_VBW": TMP, "RIGHT_VBW": TMP, "LEFT_VW": TMP, "RIGHT_VW": TMP, "CENTER_OUT": TMP,
     })
     s4 = processing.run(alg("extract_side_slopes"), {
-        "CENTER": s3["CENTER_OUT"], "LEFT_VW": s3["LEFT_VW"], "LEFT_VFW": s3["LEFT_VFW"],
-        "RIGHT_VW": s3["RIGHT_VW"], "RIGHT_VFW": s3["RIGHT_VFW"],
+        "CENTER": s3["CENTER_OUT"], "LEFT_VW": s3["LEFT_VW"], "LEFT_VBW": s3["LEFT_VBW"],
+        "RIGHT_VW": s3["RIGHT_VW"], "RIGHT_VBW": s3["RIGHT_VBW"],
         "RASTER": dem, "OUTPUT": TMP,
     })
     s5 = processing.run(alg("extract_dvs_sinuosity"), {
@@ -111,12 +111,12 @@ def run_workflow(river, valley, belt, geology, geology_field, dem, precip):
 # Layers worth looking at, in map order (top to bottom), with readable names.
 INSPECT_OUTPUTS = [
     ("s7", "OUTPUT", "[7] Segment centers - all 15 features"),
-    ("s3", "LEFT_VFW", "[3] Left valley-floor (VFW) point"),
-    ("s3", "RIGHT_VFW", "[3] Right valley-floor (VFW) point"),
-    ("s3", "LEFT_VW", "[3] Left valley-top (VW) point"),
-    ("s3", "RIGHT_VW", "[3] Right valley-top (VW) point"),
-    ("s6", "LEFT_CB", "[6] Left channel-belt point"),
-    ("s6", "RIGHT_CB", "[6] Right channel-belt point"),
+    ("s3", "LEFT_VBW", "[3] Left valley bottom margin (VBW) point"),
+    ("s3", "RIGHT_VBW", "[3] Right valley bottom margin (VBW) point"),
+    ("s3", "LEFT_VW", "[3] Left valley margin (VW) point"),
+    ("s3", "RIGHT_VW", "[3] Right valley margin (VW) point"),
+    ("s6", "LEFT_CB", "[6] Left channel belt point"),
+    ("s6", "RIGHT_CB", "[6] Right channel belt point"),
     ("s1", "TRANSECTS", "[1] Transects"),
     ("s1", "OUTPUT_STREAM", "[1] River network with t_ID"),
 ]

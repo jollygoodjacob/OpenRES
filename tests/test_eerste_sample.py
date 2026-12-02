@@ -21,7 +21,7 @@ import unittest
 import bootstrap
 import pipelines
 
-ALL_FIELDS = ["t_ID", "ELE", "PRE", "GEO", "VFW", "VW", "RAT", "LVS", "RVS", "MVS",
+ALL_FIELDS = ["t_ID", "ELE", "PRE", "GEO", "VBW", "VW", "RAT", "LVS", "RVS", "MVS",
               "DVS", "SIN", "CBW", "LCS", "RCS", "CBS"]
 
 
@@ -73,9 +73,9 @@ class TestEersteSampleWorkflow(unittest.TestCase):
 
             check(not is_null(f["ELE"]) and f["ELE"] != -9999, f"ELE = {f['ELE']}")
             check(not is_null(f["PRE"]) and f["PRE"] > 0, f"PRE = {f['PRE']}")
-            vfw, vw = f["VFW"], f["VW"]
-            if not is_null(vfw) and not is_null(vw):
-                check(0 < vfw <= vw, f"expected 0 < VFW ({vfw:.1f}) <= VW ({vw:.1f})")
+            vbw, vw = f["VBW"], f["VW"]
+            if not is_null(vbw) and not is_null(vw):
+                check(0 < vbw <= vw, f"expected 0 < VBW ({vbw:.1f}) <= VW ({vw:.1f})")
                 check(f["RAT"] >= 1, f"RAT = {f['RAT']}")
             for k in ("LVS", "RVS", "MVS", "DVS"):
                 if not is_null(f[k]):
@@ -88,7 +88,7 @@ class TestEersteSampleWorkflow(unittest.TestCase):
         self.assertEqual(problems, [], "\n" + "\n".join(problems[:25]))
 
     def test_core_features_mostly_populated(self):
-        for k in ("VFW", "VW", "LVS", "RVS", "DVS", "SIN"):
+        for k in ("VBW", "VW", "LVS", "RVS", "DVS", "SIN"):
             with self.subTest(feature=k):
                 filled = sum(not is_null(f[k]) for f in self.features)
                 self.assertGreaterEqual(filled, 0.8 * len(self.features),
