@@ -49,6 +49,7 @@ class SechuCostDistanceAlgorithm(QgsProcessingAlgorithm):
     PARAM_RIVER = 'RIVER'
     PARAM_DEM = 'DEM'
     PARAM_COST_THRESHOLD = 'COST_THRESHOLD'
+    PARAM_REAL_UNITS = 'REAL_UNITS'
     PARAM_GAP_FACTOR = 'GAP_FACTOR'
     PARAM_OUTPUT = 'OUTPUT'
     PARAM_SMOOTH_ITERATIONS = 'SMOOTH_ITERATIONS'
@@ -81,10 +82,16 @@ class SechuCostDistanceAlgorithm(QgsProcessingAlgorithm):
             'Delineate a valley bottom by:\n'
             '1) building slope from DEM, \n'
             '2) using slope as cost surface in GRASS r.cost from a river network, \n'
-            '3) taking an initial (max) cost threshold (usually [500 * (res / 10m)] is a good starting point), \n'
+            '3) taking an initial (max) cost threshold (usually 500 (degree mode) or 8.7m (real units) is a good starting point (but see note below), as used in Sechu et al. 2021), \n'
             '4) computing the mean cost inside that belt, \n'
             '5) re-thresholding with that mean, and \n'
-            '6) cleaning/smoothing/filling skinny gaps.'
+            '6) cleaning/smoothing/filling skinny gaps.\n\n'
+            'Real units (checked): slope is used as rise/run × cell size, so cost is the '
+            'cumulative elevation change (up and down) along the least-cost path to the river, '
+            'in the DEM\'s vertical units (e.g., meters). Requires horizontal and vertical units '
+            'to match (use a projected CRS).\n\n'
+            'Leave the initial threshold blank to use the default for the selected mode, following Sechu et al. 2021 (500 in degree mode, 8.7m in real units of cumulative elevation change).\n\n'
+            'Note: From the developers experience, 15m of max cumulative elevation change (864 in degree mode) is a better threshold for many watersheds. However, we retain the default threshold here to stay true to the original algorithm.'
         )
 
     def initAlgorithm(self, config=None):
@@ -105,13 +112,23 @@ class SechuCostDistanceAlgorithm(QgsProcessingAlgorithm):
             )
         )
 
-        # initial cost threshold
+        # real units of cumulative climb
+        self.addParameter(
+            QgsProcessingParameterBoolean(
+                self.PARAM_REAL_UNITS,
+                self.tr('Use real units of cumulative climb (DEM vertical units)'),
+                defaultValue=False
+            )
+        )
+
+        # initial cost threshold (blank = mode-appropriate default)
         self.addParameter(
             QgsProcessingParameterNumber(
                 self.PARAM_COST_THRESHOLD,
-                self.tr('Initial cost distance threshold'),
+                self.tr('Initial cost distance threshold (blank = 500 in degree mode, 8.7 in real units)'),
                 QgsProcessingParameterNumber.Double,
-                defaultValue=500.0
+                defaultValue=None,
+                optional=True
             )
         )
 
@@ -171,7 +188,12 @@ class SechuCostDistanceAlgorithm(QgsProcessingAlgorithm):
     def processAlgorithm(self, parameters, context: QgsProcessingContext, feedback):
         river_layer = self.parameterAsVectorLayer(parameters, self.PARAM_RIVER, context)
         dem_layer = self.parameterAsRasterLayer(parameters, self.PARAM_DEM, context)
-        cost_threshold = self.parameterAsDouble(parameters, self.PARAM_COST_THRESHOLD, context)
+        real_units = self.parameterAsBoolean(parameters, self.PARAM_REAL_UNITS, context)
+        if parameters.get(self.PARAM_COST_THRESHOLD) is None:
+            # 500 degree-based cost units ≈ 500 / (180 / pi) ≈ 8.7 units of cumulative climb
+            cost_threshold = 500.0 / (180.0 / math.pi) if real_units else 500.0
+        else:
+            cost_threshold = self.parameterAsDouble(parameters, self.PARAM_COST_THRESHOLD, context)
         gap_factor = self.parameterAsDouble(parameters, self.PARAM_GAP_FACTOR, context)
         smooth_iterations = self.parameterAsInt(parameters, self.PARAM_SMOOTH_ITERATIONS, context)
         smooth_offset = self.parameterAsDouble(parameters, self.PARAM_SMOOTH_OFFSET, context)
@@ -179,6 +201,8 @@ class SechuCostDistanceAlgorithm(QgsProcessingAlgorithm):
 
         if river_layer is None or dem_layer is None:
             raise QgsProcessingException('River Network or DEM not valid')
+
+        feedback.pushInfo(f'Initial cost threshold = {cost_threshold}')
 
         # temp dir
         temp_dir = QgsProcessingUtils.tempFolder()
@@ -214,7 +238,7 @@ class SechuCostDistanceAlgorithm(QgsProcessingAlgorithm):
                 'INPUT': dem_path,
                 'BAND': 1,
                 'SCALE': 1.0,
-                'AS_PERCENT': False,
+                'AS_PERCENT': real_units,
                 'COMPUTE_EDGES': True,
                 'ZEVENBERGEN': False,
                 'OPTIONS': '',
@@ -226,12 +250,18 @@ class SechuCostDistanceAlgorithm(QgsProcessingAlgorithm):
 
         # 2. Condition slope
         feedback.pushInfo('Conditioning slope...')
+        if real_units:
+            # percent / 100 = rise/run; × cell size = elevation change per cell
+            formula = f'((A / 100.0) * {dem_xres}) + 0.00001'
+            feedback.pushInfo('Cost units: cumulative climb (DEM vertical units)')
+        else:
+            formula = f'(A * {dem_xres}) + 0.00001'
         processing.run(
             "gdal:rastercalculator",
             {
                 'INPUT_A': slope_raster,
                 'BAND_A': 1,
-                'FORMULA': f'(A * {dem_xres}) + 0.00001',
+                'FORMULA': formula,
                 'NO_DATA': None,
                 'RTYPE': 5,
                 'OPTIONS': '',
