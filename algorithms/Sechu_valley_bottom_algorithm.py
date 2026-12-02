@@ -80,18 +80,18 @@ class SechuCostDistanceAlgorithm(QgsProcessingAlgorithm):
     def shortHelpString(self):
         return self.tr(
             'Delineate a valley bottom by:\n'
-            '1) building slope from DEM, \n'
+            '1) building conditioned slope from DEM, \n'
             '2) using slope as cost surface in GRASS r.cost from a river network, \n'
-            '3) taking an initial (max) cost threshold (usually 500 (degree mode) or 8.7m (real units) is a good starting point (but see note below), as used in Sechu et al. 2021), \n'
+            '3) taking an initial (max) cost threshold (usually 500 (degree mode) or 8.7m (real units) is a good starting point, as used in Sechu et al. 2021 (but see note below)), \n'
             '4) computing the mean cost inside that belt, \n'
-            '5) re-thresholding with that mean, and \n'
+            '5) re-thresholding with that mean to define the valley bottom extent, and \n'
             '6) cleaning/smoothing/filling skinny gaps.\n\n'
             'Real units (checked): slope is used as rise/run × cell size, so cost is the '
             'cumulative elevation change (up and down) along the least-cost path to the river, '
             'in the DEM\'s vertical units (e.g., meters). Requires horizontal and vertical units '
-            'to match (use a projected CRS).\n\n'
+            'to match (use a projected CRS). Note that as rise/run is unbounded while degrees are bounded to 90, the choice to use cumulative elevation change tends to penalize valley walls more, resulting in slightly tighter valley bottom boundaries.\n\n'
             'Leave the initial threshold blank to use the default for the selected mode, following Sechu et al. 2021 (500 in degree mode, 8.7m in real units of cumulative elevation change).\n\n'
-            'Note: From the developers experience, 15m of max cumulative elevation change (864 in degree mode) is a better threshold for many watersheds. However, we retain the default threshold here to stay true to the original algorithm.'
+            'Note: From the developers experience, 15m-30m of max cumulative elevation change (864-1719 in degree mode) is a better threshold range for many watersheds. However, we retain the default threshold here to stay true to the original algorithm.'
         )
 
     def initAlgorithm(self, config=None):
