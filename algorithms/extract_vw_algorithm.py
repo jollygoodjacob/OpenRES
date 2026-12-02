@@ -53,7 +53,7 @@ except AttributeError:
     
 from qgis.PyQt.QtGui import QColor
 
-from algorithms.extract_vw_utils import (
+from .extract_vw_utils import (
     find_two_intersections_by_side,
     add_points_in_batch,
     compute_valley_width

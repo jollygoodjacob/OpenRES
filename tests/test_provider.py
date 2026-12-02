@@ -20,7 +20,6 @@ import unittest
 import bootstrap
 
 EXPECTED_ALGORITHMS = {
-    # Feature extraction ([1]-[7])
     "generate_transects",
     "extract_point_attributes",
     "extract_valley_width",
@@ -28,11 +27,10 @@ EXPECTED_ALGORITHMS = {
     "extract_dvs_sinuosity",
     "extract_cbw",
     "extract_channel_belt_sinuosity",
-    # Geomorphology utilities
-    "valley_floor_costdist",
+    "valley_bottom_costdist",        # was valley_floor_costdist
     "generate_channel_belt",
     "GenerateMicroshedsAlgorithm",
-    "createvalleyboundary",
+    "createvalleymargins",           # was createvalleyboundary
 }
 
 
@@ -49,7 +47,7 @@ class TestProvider(unittest.TestCase):
         for a in bootstrap.provider().algorithms():
             with self.subTest(algorithm=a.name()):
                 self.assertTrue(a.displayName())
-                self.assertIn(a.groupId(), {"feature_extraction", "geomorphology"})
+                self.assertIn(a.groupId(), {"feature_extraction", "utilities"})
                 self.assertTrue(a.shortHelpString(), "missing help text")
 
 
