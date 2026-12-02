@@ -55,8 +55,6 @@ The extraction tools are run in order:
 | [6] Extract CBW | Channel belt width (`CBW`) | Optional |
 | [7] Extract LCS, RCS, and CBS | Left, right, and mean channel belt sinuosity (`LCS`, `RCS`, `CBS`) | Optional |
 
-Each tool's dialog in QGIS includes help text for its parameters. Algorithm details are in [help/Functions_description.md](help/Functions_description.md).
-
 ## Getting started
 
 ### Prerequisites
