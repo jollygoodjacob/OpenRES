@@ -8,7 +8,7 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.17196890.svg)](https://doi.org/10.5281/zenodo.17196890) 
 [![OpenRES](https://img.shields.io/badge/QGIS%20Repo-OpenRES-589632)](https://plugins.qgis.org/plugins/OpenRES) 
 [![GitHub release](https://img.shields.io/github/v/release/jollygoodjacob/OpenRES)](https://github.com/jollygoodjacob/OpenRES/releases) 
-[![GitHub commits](https://img.shields.io/github/commits-since/jollygoodjacob/OpenRES/v1.4.1)](https://github.com/jollygoodjacob/OpenRES/commits) 
+[![GitHub commits](https://img.shields.io/github/commits-since/jollygoodjacob/OpenRES/v1.5.0)](https://github.com/jollygoodjacob/OpenRES/commits) 
 [![Maintenance](https://img.shields.io/badge/Maintained%3F-yes-green.svg)](https://GitHub.com/jollygoodjacob/OpenRES/graphs/commit-activity)
 [![Tests](https://github.com/jollygoodjacob/OpenRES/actions/workflows/tests.yml/badge.svg)](https://github.com/jollygoodjacob/OpenRES/actions/workflows/tests.yml)
 
@@ -85,12 +85,6 @@ The test suite needs only QGIS. From a copy of this repository, paste this into 
 import runpy; _ = runpy.run_path(r"C:\path\to\OpenRES\tests\run_tests.py", run_name="__main__")
 ```
 
-Or, with Docker:
-
-```bash
-docker run --rm -v "$PWD":/OpenRES -w /OpenRES -e QT_QPA_PLATFORM=offscreen qgis/qgis:ltr python3 tests/run_tests.py
-```
-
 See [tests/README.md](tests/README.md) for terminal options and troubleshooting. Tests also run on every push and pull request.
 
 ## Usage
@@ -165,12 +159,6 @@ processing.run("native:savefeatures", {
 ```
 
 The result is one point per river segment with all 15 features, saved to `eerste_openres_features.csv`:
-
-<p align="center">
-  <img src="imgs/openres_output_table.png" alt="Attribute table of the OpenRES output layer with t_ID and the 15 feature columns" width="900"/>
-</p>
-
-To check a measurement, compare the transects and the left/right reference points from tools [3] and [6] (e.g. `s3["LEFT_VFW"]`) against the valley lines on the map.
 
 ### From features to FPZs
 

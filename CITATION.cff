@@ -5,12 +5,12 @@ license: GPL-3.0-only
 type: software
 abstract: "OpenRES is a QGIS plugin designed to support Riverine Ecosystem Synthesis (RES)–based analyses by enabling the systematic, reproducible delineation and characterization of Functional Process Zones (FPZs) along river networks."
 message: "If you use this software, please cite it as below."
-date-released: 2026-03-30
+date-released: 2026-12-02
 url: "https://github.com/jollygoodjacob/OpenRES"
 authors:
   - given-names: Jacob
     family-names: Nesslage
-    affiliation: University of California, Merced
+    affiliation: University of California, Santa Cruz
     orcid: "https://orcid.org/0000-0001-9219-8365"
   - given-names: Erin
     family-names: Hestir
